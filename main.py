@@ -12,14 +12,20 @@ ENTRY = (
 
 
 def validate(entry: str) -> str:
+    """Gate: reject unless entry is one non-empty line of at most 280 characters.
+
+    Empty and whitespace-only entries are refused, as is any entry carrying
+    a control character (C0 controls such as tab/newline, or DEL) anywhere
+    in the text, so the written file is always exactly one printable line.
+    """
     if not entry or not entry.strip():
-        raise ValueError("entry must not be empty")
+        raise ValueError("entry must not be empty or whitespace-only")
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
+    if any(ord(char) < 0x20 or ord(char) == 0x7F for char in entry):
+        raise ValueError("entry must not contain control characters")
     if len(entry) > 280:
         raise ValueError(f"entry must be at most 280 characters, got {len(entry)}")
-    if len(entry) < 1:
-        raise ValueError("entry must be at least 1 character")
     return entry
 
 
